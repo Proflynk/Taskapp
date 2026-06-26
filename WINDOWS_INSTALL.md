@@ -98,23 +98,21 @@ Open http://localhost:3000.
 ---
 
 ## Building a single-file installer (advanced)
-For a true one-click `.exe` installer (e.g. for distribution to non-technical users), wrap `install.bat` with **Inno Setup** (https://jrsoftware.org/isinfo.php). A starter `.iss` script:
+For a true one-click `.exe` installer (e.g. for distribution to non-technical users), we ship a complete Inno Setup project at `windows\installer\`.
 
-```iss
-[Setup]
-AppName=TaskForge
-AppVersion=1.0
-DefaultDirName={pf}\TaskForge
-OutputBaseFilename=TaskForge-Setup
+On any Windows 10/11 machine:
 
-[Files]
-Source: "..\*"; DestDir: "{app}"; Flags: recursesubdirs
+1. Install **Inno Setup 6** — https://jrsoftware.org/isinfo.php
+2. (Optional) Drop a `taskforge.ico` at `windows\installer\assets\taskforge.ico`
+3. From `windows\installer\`, run:
+   ```bat
+   build.bat
+   ```
 
-[Run]
-Filename: "{app}\windows\install.bat"; Flags: postinstall
+Output: `windows\installer\dist\TaskForge-Setup-1.0.0.exe`
 
-[Icons]
-Name: "{commondesktop}\TaskForge"; Filename: "{app}\windows\start.bat"
-```
+The produced `.exe` ships an Inno wizard with EULA, Docker Desktop pre-flight
+check, desktop/Start Menu shortcuts, post-install bootstrap, and a real
+Add/Remove Programs entry that tears down containers on uninstall.
 
-Compile with Inno Setup → ship `TaskForge-Setup.exe`. The end user double-clicks once and gets a desktop shortcut.
+See **[windows\installer\BUILD_EXE.md](./windows/installer/BUILD_EXE.md)** for code-signing instructions (signtool + .pfx) and a ready-to-paste GitHub Actions workflow.
