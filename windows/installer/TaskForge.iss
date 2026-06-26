@@ -61,7 +61,7 @@ Name: "{autodesktop}\{#MyAppName}";     Filename: "{app}\windows\start.bat";    
 
 [Run]
 ; Run the first-time installer (builds Docker images, starts containers, opens browser)
-Filename: "{app}\windows\install.bat"; Description: "Set up Docker images and launch TaskForge"; Flags: postinstall nowait shellexec
+Filename: "{app}\windows\install.bat"; Description: "Set up Docker images and launch TaskForge"; Flags: postinstall nowait shellexec runascurrentuser
 
 [UninstallRun]
 ; Tear down containers and volumes on uninstall
