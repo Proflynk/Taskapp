@@ -1,0 +1,94 @@
+{
+  "theme": "Light",
+  "archetype": "3 (Pastel & Soft) with Neo-Brutalist Execution",
+  "colors": {
+    "background": "#FCFBF7",
+    "surface": "#FFFFFF",
+    "text_primary": "#0A0A0A",
+    "text_secondary": "#52525B",
+    "border": "#0A0A0A",
+    "primary": "#0A0A0A",
+    "primary_foreground": "#FFFFFF",
+    "accent_todo": "#E4E4E7",
+    "accent_in_progress": "#C4B5FD",
+    "accent_done": "#A3E635",
+    "accent_blocked": "#FFA69E",
+    "accent_overdue": "#FFD6A5"
+  },
+  "typography": {
+    "headings_font": "Chivo",
+    "body_font": "Manrope",
+    "h1": "text-4xl sm:text-5xl font-black tracking-tighter leading-none text-black",
+    "h2": "text-2xl sm:text-3xl font-extrabold tracking-tight text-black",
+    "h3": "text-xl sm:text-2xl font-bold tracking-tight text-black",
+    "body": "text-base font-medium leading-relaxed text-zinc-800",
+    "small": "text-sm font-semibold tracking-wide uppercase text-zinc-900"
+  },
+  "spacing_and_layout": {
+    "global_padding": "p-6 md:p-8 lg:p-12",
+    "gap": "gap-6 lg:gap-8",
+    "grid_dashboard": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6",
+    "border_radius": "rounded-none"
+  },
+  "components": {
+    "button": "bg-black text-white hover:-translate-y-1 hover:shadow-[4px_4px_0px_0px_rgba(163,230,53,1)] transition-all border-2 border-black font-bold uppercase text-sm px-6 py-3",
+    "card": "bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(10,10,10,1)] p-6 transition-all hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(10,10,10,1)]",
+    "badge": "border-2 border-black px-3 py-1 text-xs font-bold uppercase",
+    "input": "border-2 border-black bg-white px-4 py-3 focus:outline-none focus:ring-0 focus:border-black focus:shadow-[4px_4px_0px_0px_rgba(10,10,10,1)] transition-all rounded-none",
+    "avatar": "border-2 border-black rounded-full w-10 h-10 object-cover",
+    "sidebar": "border-r-2 border-black bg-[#FCFBF7] h-screen p-6 flex flex-col gap-4"
+  },
+  "motion_and_interactions": {
+    "hover_state": "Solid hard-shadow displacement (e.g., -translate-y-1 with expanded solid shadow).",
+    "active_state": "translate-y-1 with shadow reduction to 0px.",
+    "page_transition": "Framer motion simple fade-in (opacity 0 to 1, duration 0.2s)."
+  },
+  "icons": {
+    "library": "iconoir-react",
+    "installation": "yarn add iconoir-react",
+    "style": "Bold strokes (2px), no fill."
+  },
+  "media": [
+    {
+      "category": "team_avatar_1",
+      "url": "https://images.pexels.com/photos/15780889/pexels-photo-15780889.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Confident woman with short gray hair"
+    },
+    {
+      "category": "team_avatar_2",
+      "url": "https://images.pexels.com/photos/30198184/pexels-photo-30198184.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Confident woman in black"
+    },
+    {
+      "category": "team_avatar_3",
+      "url": "https://images.pexels.com/photos/38165826/pexels-photo-38165826.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Young man smiling"
+    },
+    {
+      "category": "team_avatar_4",
+      "url": "https://images.pexels.com/photos/19456417/pexels-photo-19456417.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Young man in red shirt"
+    },
+    {
+      "category": "empty_state_illustration",
+      "url": "https://images.pexels.com/photos/28947857/pexels-photo-28947857.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Colorful abstract design"
+    }
+  ],
+  "accessibility_and_testing": {
+    "testing_attributes": "All interactive elements must include data-testid. E.g., data-testid='create-task-button'.",
+    "contrast": "Text must meet APCA standards. Black text on pastel backgrounds provides excellent contrast."
+  },
+  "instructions_to_main_agent": [
+    "Build the dashboard using pure Neo-brutalist styling: hard 2px black borders, pastel solid fill colors for statuses, and hard black shadows.",
+    "Do NOT use soft blur shadows (e.g., shadow-md or shadow-lg). Instead, use custom Tailwind shadows like shadow-[4px_4px_0px_0px_rgba(0,0,0,1)].",
+    "Use Shadcn components but strip away their default Vercel-like styling (rounded corners, soft borders) and apply the neo-brutalist classes outlined in the 'components' section.",
+    "Implement a dashboard with: Current Tasks, Overdue Tasks, Daily Task Planning, and a Team overview.",
+    "Use 'iconoir-react' for all icons.",
+    "Ensure the fonts Chivo and Manrope are imported via Google Fonts in index.css or index.html.",
+    "Mock the Outlook Sync feature with an 'Integration Coming Soon' placeholder card, using a brutalist yellow/warning color scheme.",
+    "Email notifications should be mocked via simple toast popups mimicking 'Email Sent' behavior.",
+    "Data structure should support multiple workspaces and assignee tracking.",
+    "All components must be .js/.jsx (no TypeScript)."
+  ]
+}
