@@ -119,6 +119,14 @@ docker compose up
 # UI:      http://localhost:3000
 # API:     http://localhost:8001/api`}
                 </pre>
+                <div className="border-2 border-black bg-lime-400 p-3 mt-4 text-xs">
+                    <p className="font-bold uppercase tracking-wider mb-1">Windows users</p>
+                    <p>
+                        Double-click <code className="bg-black text-white px-1">windows\install.bat</code>{" "}
+                        — it checks Docker Desktop, builds the images, starts everything and opens
+                        the app. See <code>WINDOWS_INSTALL.md</code> for full details.
+                    </p>
+                </div>
                 <p className="text-xs text-zinc-500 mt-3">
                     See <code className="bg-zinc-100 border border-black px-1">README.md</code> for prerequisites.
                 </p>

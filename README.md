@@ -28,6 +28,9 @@ docker compose up --build
 - API: http://localhost:8001/api
 - Login: `admin@taskforge.app` / `admin123`
 
+### Windows users
+See **[WINDOWS_INSTALL.md](./WINDOWS_INSTALL.md)** for a one-double-click installer (`windows\install.bat`) that handles Docker Desktop setup, builds the images and opens the app for you.
+
 ## Local dev without Docker
 ```bash
 # Backend
