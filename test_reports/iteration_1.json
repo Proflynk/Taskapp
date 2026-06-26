@@ -1,0 +1,35 @@
+{
+  "summary": "First-finish smoke test of TaskForge. Backend auth/tasks/workspaces/email-mock endpoints respond 200. Frontend: login, dashboard (stat cards + 3 sections), task creation via dialog, workspace creation, tasks board (4 columns), task status change with toast, Outlook coming-soon (disabled connect), Settings mock email send, logout, and new-user registration all work end-to-end. One non-blocking React hydration warning observed on /tasks (workspace <select><option> contains a <span> wrapper around the workspace name — instrumentation-injected). Note: review_request listed task dialog testids as 'task-form-title/due-date' but the actual code uses 'task-input-title/due-date'.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/login (admin@taskforge.app) → 200 + cookie",
+    "GET /api/auth/me → 200",
+    "GET /api/tasks → 200",
+    "GET /api/workspaces → 200",
+    "POST /api/email/send → 200 {ok:true, mocked:true}",
+    "Login UI → dashboard with stat cards and Today's Plan / In Progress / Overdue sections",
+    "Dashboard 'New Task' opens TaskFormDialog and creates a task successfully",
+    "Workspace creation via /workspaces (workspace-create) — new workspace appears",
+    "Tasks page renders 4 columns (todo / in_progress / done / blocked) with filters",
+    "Task status change via task-status-{id} select fires and shows 'Marked in progress' toast",
+    "Outlook Sync page shows outlook-coming-soon card with outlook-connect disabled",
+    "Settings mock email send (email-to/subject/body/send) succeeds",
+    "Logout button redirects to /login",
+    "Register new user with unique email logs the user in and lands on dashboard"
+  ],
+  "failed": [
+    {
+      "area": "frontend / Tasks page",
+      "issue": "React hydration warning: <span> cannot be a child of <option>. Caused by instrumentation wrapping workspace.name inside the workspace filter <select><option> in Tasks.jsx (~line 137).",
+      "evidence": "Console error: 'In HTML, <span> cannot be a child of <option>. This will cause a hydration error.' Functionality still works (filter renders, columns load).",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "(Optional) Address the <option><span> hydration warning on /tasks workspace filter — likely caused by editor instrumentation around {w.name}. Wrap or refactor so the option's child is plain text.",
+    "(Doc fix only — not a code bug) Review request listed task dialog testids as 'task-form-title' / 'task-form-due-date'; actual code uses 'task-input-title' / 'task-input-due-date'. Confirm intended naming."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

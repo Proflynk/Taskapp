@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - taskforge_mongo:/data/db
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      MONGO_URL: "mongodb://mongo:27017"
+      DB_NAME: "taskforge_db"
+      CORS_ORIGINS: "http://localhost:3000"
+      JWT_SECRET: "change-me-in-production"
+      ADMIN_EMAIL: "admin@taskforge.app"
+      ADMIN_PASSWORD: "admin123"
+    ports:
+      - "8001:8001"
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      REACT_APP_BACKEND_URL: "http://localhost:8001"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  taskforge_mongo:
