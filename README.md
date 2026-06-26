@@ -20,17 +20,19 @@ A neo-brutalist task scheduler for personal productivity and team management.
 ## Windows installer build (`.exe`)
 A complete Inno Setup project lives at `windows/installer/` (icon already
 generated). The repo also ships a GitHub Actions workflow at
-`.github/workflows/windows-installer.yml` that:
+`.github/workflows/release.yml` that:
 
-- Builds `TaskForge-Setup-<version>.exe` on every push to `main`
-- Attaches it to a **GitHub Release** automatically on `v*` tags
-- Optionally code-signs it if you set the `TASKFORGE_SIGN_CERT_BASE64` +
-  `TASKFORGE_SIGN_PASSWORD` repo secrets
+- Builds **Windows `.exe`**, **macOS `.dmg`**, and **Linux `.AppImage`** on
+  every push to `main`
+- Attaches all three to a **GitHub Release** automatically on `v*` tags
+- Optionally code-signs the Windows installer if you set the
+  `TASKFORGE_SIGN_CERT_BASE64` + `TASKFORGE_SIGN_PASSWORD` repo secrets
 
-So the simplest way to get a `.exe` is:
+So the simplest way to get installers is:
 
 1. `git push` this project to a GitHub repo.
-2. Open the **Actions** tab → grab the **TaskForge-Setup** artifact, **or**
+2. Open the **Actions** tab → grab the three artifacts (`TaskForge-Windows`,
+   `TaskForge-macOS`, `TaskForge-Linux`), **or**
 3. `git tag v1.0.0 && git push --tags` to also get a polished GitHub Release.
 
 If you'd rather build locally, see **[WINDOWS_INSTALL.md](./WINDOWS_INSTALL.md)** and `windows/installer/BUILD_EXE.md`.

@@ -1,4 +1,5 @@
-"""Generate windows/installer/assets/taskforge.ico — multi-resolution Windows icon.
+"""Generate windows/installer/assets/taskforge.ico — multi-resolution Windows icon,
+plus a 1024x1024 PNG used to build the macOS .icns and Linux AppImage icons.
 
 Design: neo-brutalist TaskForge brand mark
   - lime green square (#A3E635) with thick black border
@@ -78,3 +79,14 @@ base.save(
     append_images=frames[:-1],
 )
 print(f"Wrote {OUT}  ({OUT.stat().st_size} bytes, {len(SIZES)} resolutions)")
+
+# Also write a large PNG for macOS .icns and Linux AppImage icon
+ROOT = Path(__file__).resolve().parent.parent
+PNG_1024 = ROOT / "assets" / "taskforge_1024.png"
+PNG_256 = ROOT / "linux" / "AppDir" / "taskforge.png"
+PNG_1024.parent.mkdir(parents=True, exist_ok=True)
+PNG_256.parent.mkdir(parents=True, exist_ok=True)
+render(1024).save(PNG_1024)
+render(256).save(PNG_256)
+print(f"Wrote {PNG_1024}")
+print(f"Wrote {PNG_256}")

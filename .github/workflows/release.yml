@@ -1,0 +1,99 @@
+name: Release (multi-platform)
+
+# Builds Windows .exe, macOS .dmg, and Linux .AppImage installers.
+# - On every push to main: artifacts uploaded to the workflow run.
+# - On every v* tag: artifacts also attached to a GitHub Release.
+#
+# Optional Windows signing: set repo secrets
+#   TASKFORGE_SIGN_CERT_BASE64   - base64 of your .pfx file
+#   TASKFORGE_SIGN_PASSWORD      - .pfx password
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ----------- WINDOWS .exe -----------
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Decode signing cert (if provided)
+        if: env.SIGN_CERT_B64 != ''
+        env:
+          SIGN_CERT_B64: ${{ secrets.TASKFORGE_SIGN_CERT_BASE64 }}
+        shell: pwsh
+        run: |
+          $bytes = [System.Convert]::FromBase64String($env:SIGN_CERT_B64)
+          [System.IO.File]::WriteAllBytes("$env:RUNNER_TEMP\codesign.pfx", $bytes)
+          "TASKFORGE_SIGN_CERT=$env:RUNNER_TEMP\codesign.pfx" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TASKFORGE_SIGN_PASSWORD=${{ secrets.TASKFORGE_SIGN_PASSWORD }}" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Compile installer
+        shell: cmd
+        working-directory: windows\installer
+        run: call build.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaskForge-Windows
+          path: windows/installer/dist/*.exe
+          if-no-files-found: error
+
+  # ----------- macOS .dmg -----------
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
+      - name: Build DMG
+        run: |
+          chmod +x macos/build_dmg.sh
+          VERSION="${VERSION:-1.0.0}" bash macos/build_dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaskForge-macOS
+          path: macos/dist/*.dmg
+          if-no-files-found: error
+
+  # ----------- Linux .AppImage -----------
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: sudo apt-get update && sudo apt-get install -y rsync curl fuse libfuse2
+      - name: Set version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
+      - name: Build AppImage
+        run: |
+          chmod +x linux/build_appimage.sh linux/AppDir/AppRun
+          VERSION="${VERSION:-1.0.0}" bash linux/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaskForge-Linux
+          path: linux/dist/*.AppImage
+          if-no-files-found: error
+
+  # ----------- GitHub Release (only on v* tag) -----------
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/TaskForge-Windows/*
+            artifacts/TaskForge-macOS/*
+            artifacts/TaskForge-Linux/*
+          generate_release_notes: true

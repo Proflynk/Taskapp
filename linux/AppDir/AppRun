@@ -1,0 +1,46 @@
+#!/bin/bash
+# TaskForge launcher (Linux AppImage)
+set -e
+
+HERE="$(dirname "$(readlink -f "$0")")"
+SUPPORT="${XDG_DATA_HOME:-$HOME/.local/share}/TaskForge"
+
+notify() {
+    if command -v zenity >/dev/null; then zenity --info --text="$1" --no-wrap
+    elif command -v notify-send >/dev/null; then notify-send "TaskForge" "$1"
+    else echo "TaskForge: $1"; fi
+}
+
+# 1. Need docker + compose
+if ! command -v docker >/dev/null 2>&1; then
+    notify "Docker is required to run TaskForge.\nInstall it via your package manager or from https://docs.docker.com/engine/install/"
+    xdg-open "https://docs.docker.com/engine/install/" 2>/dev/null || true
+    exit 1
+fi
+if ! docker info >/dev/null 2>&1; then
+    notify "Docker is installed but the daemon is not reachable.\nStart it with: sudo systemctl start docker\nOr add your user to the 'docker' group and re-login."
+    exit 1
+fi
+
+# 2. Stage the bundled project once
+mkdir -p "$SUPPORT"
+if [ ! -f "$SUPPORT/docker-compose.yml" ]; then
+    cp -R "$HERE/payload/." "$SUPPORT/"
+fi
+
+cd "$SUPPORT"
+
+# 3. Up the stack
+docker compose up -d --build >> "$SUPPORT/launch.log" 2>&1 || {
+    notify "Failed to start TaskForge. See $SUPPORT/launch.log"
+    exit 1
+}
+
+# 4. Wait for UI
+for i in $(seq 1 30); do
+    if curl -fsS http://localhost:3000 >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+
+# 5. Open browser
+xdg-open "http://localhost:3000" 2>/dev/null || true

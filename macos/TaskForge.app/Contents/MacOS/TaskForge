@@ -1,0 +1,49 @@
+#!/bin/bash
+# TaskForge launcher (macOS)
+# Locates docker, brings up the stack, opens the browser.
+
+set -e
+
+APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+RESOURCES="$APP_DIR/Contents/Resources"
+SUPPORT="$HOME/Library/Application Support/TaskForge"
+
+osascript_alert() {
+    osascript -e "display alert \"TaskForge\" message \"$1\" as critical"
+}
+
+# 1. Check docker
+if ! command -v docker >/dev/null 2>&1; then
+    osascript -e 'display dialog "Docker Desktop is required to run TaskForge.\n\nClick OK to open the Docker download page." buttons {"OK"} default button "OK" with icon caution'
+    open "https://www.docker.com/products/docker-desktop/"
+    exit 1
+fi
+
+if ! docker info >/dev/null 2>&1; then
+    osascript -e 'display dialog "Docker Desktop is installed but not running.\n\nPlease open Docker Desktop, wait for the whale icon to settle, then re-launch TaskForge." buttons {"OK"} default button "OK" with icon caution'
+    open -a Docker || true
+    exit 1
+fi
+
+# 2. Stage the bundled project on first run
+mkdir -p "$SUPPORT"
+if [ ! -f "$SUPPORT/docker-compose.yml" ]; then
+    cp -R "$RESOURCES/payload/." "$SUPPORT/"
+fi
+
+cd "$SUPPORT"
+
+# 3. Up the stack (first run pulls & builds; later runs are instant)
+docker compose up -d --build >> "$SUPPORT/launch.log" 2>&1 || {
+    osascript_alert "Failed to start TaskForge. See $SUPPORT/launch.log for details."
+    exit 1
+}
+
+# 4. Wait for the UI to be reachable
+for i in {1..30}; do
+    if curl -fsS http://localhost:3000 >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+
+# 5. Open the app
+open "http://localhost:3000"
